@@ -14,7 +14,7 @@
 
 # Sprint 2 (November 21st, 2026 - December 2nd, 2026)
 4. Closes #9 commit 50c7975 `(Adel Norouzi)`
-5. 
+5. Closes #10 commit 28fa0ff `(Halil Marmara)`
 6. 
 
 # Sprint 3 
