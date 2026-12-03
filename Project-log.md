@@ -17,6 +17,28 @@
 5. Closes #10 commit 28fa0ff `(Halil Marmara)`
 6. Closes #11 commit 8b78fce `(Arshia Jizan)`
 
+
+### How to Build and Test (Checkpoint 2)
+
+#### 1. Build and Run Unit Tests
+Compile the project and execute all 16 JUnit tests in `BTreeTest`:
+```bash
+./gradlew build
+
+2. End-to-End B-Tree Creation, Dump, and SQLite Export
+SQLITE_JAR=$(find ~/.gradle -name "sqlite-jdbc-*.jar" ! -name "*-sources.jar" ! -name "*-javadoc.jar" 2>/dev/null | head -n 1)
+
+java -cp "build/libs/CS321_Cybersecurity-1.0.jar:$SQLITE_JAR" cs321.create.SSHCreateBTree \
+  --cache=0 --degree=0 --sshFile=SSH_log.txt --type=accepted-time --database=yes --debug=1
+
+
+3. Query the Generated SQLite Database
+java -cp "build/libs/CS321_Cybersecurity-1.0.jar:$SQLITE_JAR" cs321.search.SSHSearchDatabase \
+  --database=SSHLogDB.db --type=accepted-time --top-frequency=25
+```
+
+
+
 # Sprint 3 
 7. Closes #10 commit 3ed6efff8881208b7eef2788f5fe7675698aef9b `(studentB)`
 8. 
