@@ -27,10 +27,6 @@ task createJarSSHDataWrangler(type: Jar) {
     group = 'Run'
     description = 'create build/libs/SSHDataWrangler.jar'
 
-    from(sourceSets.main.output) {
-        include "cs321/create/**"
-    }
-
     manifest {
         attributes 'Implementation-Title': 'SSHDataWrangler',
                 'Implementation-Version': archiveVersion,
@@ -51,10 +47,6 @@ task createJarSSHCreateBTree(type: Jar) {
     group = 'Run'
     description = 'create build/libs/SSHCreateBTree.jar'
 
-    from(sourceSets.main.output) {
-        include "cs321/create/**"
-    }
-
     manifest {
         attributes 'Implementation-Title': 'SSHCreateBTree',
                 'Implementation-Version': archiveVersion,
@@ -74,10 +66,6 @@ task createJarSSHSearchBTree(type: Jar) {
     group = 'Run'
     description = 'create build/libs/SSHSearchBTree.jar'
 
-    from(sourceSets.main.output) {
-        include "cs321/search/**"
-    }
-
     manifest {
         attributes 'Implementation-Title': 'SSHSearchBTree',
                 'Implementation-Version': archiveVersion,
@@ -96,10 +84,6 @@ task createJarSSHSearchBTree(type: Jar) {
 task createJarSSHSearchDatabase(type: Jar) {
     group = 'Run'
     description = 'create build/libs/SSHSearchDatabase.jar'
-
-    from(sourceSets.main.output) {
-        include "cs321/search/**"
-    }
 
     manifest {
         attributes 'Implementation-Title': 'SSHSearchDatabase',
@@ -185,14 +169,8 @@ task printInstructionsToRunJarSSHSearchDatabase {
     }
 }
 
-// When running
-// `$ ./gradlew test`
-// print to console the test outcome and a summary of the tests
-// Source:
-//   https://stackoverflow.com/questions/3963708/gradle-how-to-display-test-results-in-the-console-in-real-time
 tasks.withType(Test) {
     testLogging {
-        // set options for log level LIFECYCLE
         events TestLogEvent.FAILED,
                TestLogEvent.PASSED,
                TestLogEvent.SKIPPED,
@@ -202,7 +180,6 @@ tasks.withType(Test) {
         showCauses true
         showStackTraces true
 
-        // set options for log level DEBUG and INFO
         debug {
             events TestLogEvent.STARTED,
                    TestLogEvent.FAILED,
@@ -216,7 +193,7 @@ tasks.withType(Test) {
         info.exceptionFormat = debug.exceptionFormat
 
         afterSuite { desc, result ->
-            if (!desc.parent) { // will match the outermost suite
+            if (!desc.parent) {
                 def output = "Results: ${result.resultType} (${result.testCount} tests, ${result.successfulTestCount} passed, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped)"
                 def startItem = '|  ', endItem = '  |'
                 def repeatLength = startItem.length() + output.length() + endItem.length()
