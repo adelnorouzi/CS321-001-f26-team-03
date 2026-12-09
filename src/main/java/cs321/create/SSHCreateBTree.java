@@ -11,8 +11,8 @@ import java.io.IOException;
 import java.io.PrintWriter;
 
 /**
- * Builds a disk-based B-Tree from a wrangled SSH log file and optionally exports
- * a debug dump file and a SQLite database table.
+- Builds a disk-based B-Tree from a wrangled SSH log file and optionally exports
+- a debug dump file and a SQLite database table.
  */
 public class SSHCreateBTree {
 
@@ -21,10 +21,10 @@ public class SSHCreateBTree {
     private static final String DEFAULT_DB_NAME = "SSHLogDB.db";
 
     /**
-     * Parses CLI flags, builds the B-Tree from the log file, and writes optional
-     * dump/database outputs.
+- Parses CLI flags, builds the B-Tree from the log file, and writes optional
+- dump/database outputs.
      *
-     * @param args command-line arguments
+- @param args command-line arguments
      */
     public static void main(String[] args) {
         try {
@@ -38,24 +38,26 @@ public class SSHCreateBTree {
             String baseName = inputFile.getName();
             String treeType = myArgs.getTreeType();
 
-            // Create the B-Tree file on disk
+            // Create the B-Tree file on disk (with optional LRU cache)
             String btreeFileName = baseName + ".ssh.btree." + treeType + "." + cliDegree;
-            BTree btree = new BTree(actualDegree, btreeFileName);
+            try (BTree btree = new BTree(actualDegree, btreeFileName, myArgs.isUseCache(), myArgs.getCacheSize())) {
 
-            populateBTreeFromLog(btree, inputFile, treeType);
+                populateBTreeFromLog(btree, inputFile, treeType);
 
-            // Write an in-order traversal file when --debug=1
-            if (myArgs.getDebugLevel() == 1) {
-                String dumpFileName = "dump-" + treeType + "." + cliDegree + ".txt";
-                try (PrintWriter out = new PrintWriter(dumpFileName)) {
-                    btree.dumpToFile(out);
+                // Write an in-order traversal file when --debug=1
+                if (myArgs.getDebugLevel() == 1) {
+                    String dumpFileName = "dump-" + treeType + "." + cliDegree + ".txt";
+                    try (PrintWriter out = new PrintWriter(dumpFileName)) {
+                        btree.dumpToFile(out);
+                    }
+                    System.err.println(btree.getCacheStats());
                 }
-            }
 
-            // Export keys and frequencies to SQLite when --database=yes
-            if (myArgs.isUseDatabase()) {
-                String tableName = treeType.replace("-", "");
-                btree.dumpToDatabase(DEFAULT_DB_NAME, tableName);
+                // Export keys and frequencies to SQLite when --database=yes
+                if (myArgs.isUseDatabase()) {
+                    String tableName = treeType.replace("-", "");
+                    btree.dumpToDatabase(DEFAULT_DB_NAME, tableName);
+                }
             }
 
         } catch (ParseArgumentException e) {
@@ -67,20 +69,20 @@ public class SSHCreateBTree {
     }
 
     /**
-     * Parses and validates command-line arguments.
+- Parses and validates command-line arguments.
      *
-     * @param args command-line arguments
-     * @return parsed arguments
-     * @throws ParseArgumentException if any required argument is missing or invalid
+- @param args command-line arguments
+- @return parsed arguments
+- @throws ParseArgumentException if any required argument is missing or invalid
      */
     public static SSHCreateBTreeArguments parseArguments(String[] args) throws ParseArgumentException {
         return SSHCreateBTreeArguments.parseArguments(args);
     }
 
     /**
-     * Finds the largest B-Tree degree whose node fits inside a 4096-byte disk block.
+- Finds the largest B-Tree degree whose node fits inside a 4096-byte disk block.
      *
-     * @return optimal B-Tree degree
+- @return optimal B-Tree degree
      */
     public static int calculateOptimumDegree() {
         int t = 2;
@@ -95,11 +97,11 @@ public class SSHCreateBTree {
     }
 
     /**
-     * Finds the SSH log file directly or inside {@code data/SSH_Files/}.
+- Finds the SSH log file directly or inside {@code data/SSH_Files/}.
      *
-     * @param sshFileName log filename or path
-     * @return resolved {@link File}
-     * @throws IOException if the file does not exist
+- @param sshFileName log filename or path
+- @return resolved {@link File}
+- @throws IOException if the file does not exist
      */
     private static File resolveInputFile(String sshFileName) throws IOException {
         File direct = new File(sshFileName);
@@ -114,12 +116,12 @@ public class SSHCreateBTree {
     }
 
     /**
-     * Reads the SSH log line by line and inserts matching keys into the B-Tree.
+- Reads the SSH log line by line and inserts matching keys into the B-Tree.
      *
-     * @param btree     B-Tree to populate
-     * @param inputFile wrangled SSH log file
-     * @param treeType  target B-Tree type
-     * @throws IOException if reading fails
+- @param btree     B-Tree to populate
+- @param inputFile wrangled SSH log file
+- @param treeType  target B-Tree type
+- @throws IOException if reading fails
      */
     private static void populateBTreeFromLog(BTree btree, File inputFile, String treeType) throws IOException {
         try (BufferedReader reader = new BufferedReader(new FileReader(inputFile))) {
@@ -138,24 +140,25 @@ public class SSHCreateBTree {
     }
 
     /**
-     * Builds the B-Tree key from a log line ({@code MM/DD HH:MM:SS Event UserOrHost IP}),
-     * or returns {@code null} if the line does not match {@code treeType}.
+- Builds the B-Tree key from a log line ({@code MM/DD HH:MM:SS Event UserOrHost IP}),
+- or returns {@code null} if the line does not match {@code treeType}.
      *
-     * @param line     single line from the wrangled SSH log
-     * @param treeType target B-Tree type
-     * @return formatted key string, or {@code null} if not applicable
+- @param line     single line from the wrangled SSH log
+- @param treeType target B-Tree type
+- @return formatted key string, or {@code null} if not applicable
      */
     private static String extractKey(String line, String treeType) {
         String[] parts = line.split("\\s+");
-        if (parts.length < 5) {
+        if (parts.length < 4) {
             return null;
         }
 
         String time = parts[1]; // HH:MM:SS
         String hhmm = (time.length() >= 5) ? time.substring(0, 5) : time;
         String event = parts[2];
-        String userOrHost = parts[3];
-        String ip = parts[4];
+        boolean isReverseOrAddress = "reverse".equalsIgnoreCase(event) || "Address".equalsIgnoreCase(event);
+        String ip = parts[parts.length - 1];
+        String userOrHost = (parts.length >= 5) ? parts[3] : null;
 
         switch (treeType) {
             case "accepted-ip":
@@ -171,20 +174,20 @@ public class SSHCreateBTree {
             case "failed-time":
                 return "Failed".equals(event) ? "Failed-" + hhmm : null;
             case "reverseaddress-ip":
-                return "reverse".equalsIgnoreCase(event) ? "reverse-" + ip : null;
+                return isReverseOrAddress ? event + "-" + ip : null;
             case "reverseaddress-time":
-                return "reverse".equalsIgnoreCase(event) ? "reverse-" + hhmm : null;
+                return isReverseOrAddress ? event + "-" + hhmm : null;
             case "user-ip":
-                return userOrHost + "-" + ip;
+                return (!isReverseOrAddress && userOrHost != null) ? userOrHost + "-" + ip : null;
             default:
                 return null;
         }
     }
 
     /**
-     * Prints an error and CLI usage instructions to {@code stderr}, then exits.
+- Prints an error and CLI usage instructions to {@code stderr}, then exits.
      *
-     * @param errorMessage reason parsing failed
+- @param errorMessage reason parsing failed
      */
     private static void printUsageAndExit(String errorMessage) {
         if (errorMessage != null && !errorMessage.isEmpty()) {
