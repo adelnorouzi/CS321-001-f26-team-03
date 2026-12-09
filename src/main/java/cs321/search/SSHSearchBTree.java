@@ -1,28 +1,37 @@
 package cs321.search;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-
 import cs321.btree.BTree;
 import cs321.btree.BTreeException;
 import cs321.btree.TreeObject;
 import cs321.common.ParseArgumentException;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.Comparator;
+import java.util.PriorityQueue;
 
 /**
- * Searches for SSH log keys in a serialized disk-based B-Tree binary file
- * and prints matching keys along with their occurrence frequencies.
- * Supports optional filtering for the top N most frequent keys.
+ * Driver class for searching SSH keys in an existing BTree file using a list of queries.
+ * Supports printing all matched keys or only the top-K most frequent matches.
  */
 public class SSHSearchBTree {
 
     /**
-     * Entry point for searching a B-Tree file using keys specified in a query file.
+     * Orders TreeObjects by frequency (descending), breaking ties alphabetically by key (ascending).
+     */
+    private static final Comparator<TreeObject> FREQUENCY_COMPARATOR = new Comparator<TreeObject>() {
+        @Override
+        public int compare(TreeObject a, TreeObject b) {
+            int freqCompare = Long.compare(b.getCount(), a.getCount());
+            return (freqCompare != 0) ? freqCompare : a.getKey().compareTo(b.getKey());
+        }
+    };
+
+    /**
+     * Parses command-line arguments, queries the BTree for each key in the query file,
+     * and prints the matching results.
      *
-     * @param args command-line arguments specifying cache configuration, B-Tree degree,
-     *             input B-Tree file, query file, and optional top-frequency or debug flags
+     * @param args command-line arguments specifying BTree settings, file paths, and optional flags
      */
     public static void main(String[] args) {
         SSHSearchBTreeArguments searchArgs = null;
@@ -34,55 +43,49 @@ public class SSHSearchBTree {
             System.exit(1);
         }
 
-        BTree btree = null;
-        try {
-            // Open the existing B-Tree binary file in read-only mode to prevent overwriting
-            btree = new BTree(searchArgs.getBtreeFileName(), true);
+        // Open the BTree in read-only mode alongside the query file
+        try (BTree btree = new BTree(searchArgs.getBtreeFileName(), true,
+                searchArgs.isUseCache(), searchArgs.getCacheSize());
+             BufferedReader reader = new BufferedReader(new FileReader(searchArgs.getQueryFileName()))) {
 
-            List<TreeObject> results = new ArrayList<>();
+            // Initialize a priority queue only if filtering for top-K frequencies
+            int topK = searchArgs.getTopFrequency();
+            PriorityQueue<TreeObject> pq = (topK > 0) ? new PriorityQueue<TreeObject>(FREQUENCY_COMPARATOR) : null;
 
-            // Read query keys line by line and search for each key in the B-Tree
-            try (BufferedReader reader = new BufferedReader(new FileReader(searchArgs.getQueryFileName()))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    String queryKey = line.trim();
-                    if (queryKey.isEmpty()) {
-                        continue;
-                    }
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String queryKey = line.trim();
+                if (queryKey.isEmpty()) {
+                    continue;
+                }
 
-                    TreeObject found = btree.search(queryKey);
-                    if (found != null) {
-                        results.add(found);
+                TreeObject found = btree.search(queryKey);
+                if (found != null) {
+                    if (pq != null) {
+                        pq.add(found);
+                    } else {
+                        System.out.println(found.getKey() + " " + found.getCount());
                     }
                 }
             }
 
-            // If --top-frequency is set, sort by frequency descending (tie-break by key ascending) and keep top N
-            if (searchArgs.getTopFrequency() > 0) {
-                results.sort((a, b) -> {
-                    int freqCompare = Long.compare(b.getCount(), a.getCount());
-                    return (freqCompare != 0) ? freqCompare : a.getKey().compareTo(b.getKey());
-                });
-                int limit = Math.min(searchArgs.getTopFrequency(), results.size());
-                results = results.subList(0, limit);
+            // Print the top-K highest frequency matches if top-frequency mode is active
+            if (pq != null) {
+                int printed = 0;
+                while (!pq.isEmpty() && printed < topK) {
+                    TreeObject obj = pq.poll();
+                    System.out.println(obj.getKey() + " " + obj.getCount());
+                    printed++;
+                }
             }
 
-            // Print each matching key and its frequency
-            for (TreeObject obj : results) {
-                System.out.println(obj.getKey() + " " + obj.getCount());
+            if (searchArgs.getDebugLevel() == 1) {
+                System.err.println(btree.getCacheStats());
             }
 
         } catch (BTreeException | IOException e) {
             System.err.println("Error while searching BTree: " + e.getMessage());
             System.exit(1);
-        } finally {
-            if (btree != null) {
-                try {
-                    btree.close();
-                } catch (IOException ignored) {
-                    // Ignore errors while closing the read-only file handle
-                }
-            }
         }
     }
 
