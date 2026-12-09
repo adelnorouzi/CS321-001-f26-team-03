@@ -102,6 +102,56 @@ public class BTree implements BTreeInterface {
             throw new BTreeException("Failed to initialize BTree file: " + e.getMessage());
         }
     }
+    /**
+     * Opens an existing B-Tree binary file from disk in read-only mode for searching.
+     *
+     * @param fileName   path to the existing B-Tree binary file
+     * @param readOnly   must be true to open without overwriting
+     * @throws BTreeException if the file cannot be opened or metadata is invalid
+     */
+    public BTree(String fileName, boolean readOnly) throws BTreeException {
+        if (!readOnly) {
+            throw new BTreeException("Use BTree(degree, fileName) to create a new B-Tree.");
+        }
+        if (fileName == null || fileName.isEmpty()) {
+            throw new BTreeException("BTree file name cannot be null or empty.");
+        }
+
+        try {
+            File btreeFile = new File(fileName);
+            if (!btreeFile.exists() || !btreeFile.isFile()) {
+                throw new BTreeException("BTree file does not exist: " + fileName);
+            }
+
+            this.file = new RandomAccessFile(btreeFile, "r");
+            byte[] metaBytes = new byte[METADATA_SIZE];
+            this.file.readFully(metaBytes);
+
+            ByteBuffer buffer = ByteBuffer.wrap(metaBytes);
+            this.rootOffset = buffer.getLong();
+            this.degree = buffer.getInt();
+            this.size = buffer.getLong();
+            this.numNodes = buffer.getLong();
+            this.height = buffer.getInt();
+
+            this.nodeByteSize = NODE_HEADER_SIZE + (2 * degree - 1) * TreeObject.BYTES + (2 * degree) * Long.BYTES;
+            this.root = null; // Temporarily null so diskRead loads the root node from disk
+            this.root = diskRead(this.rootOffset);
+        } catch (IOException e) {
+            throw new BTreeException("Failed to open existing BTree file: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Closes the underlying RandomAccessFile handle.
+     *
+     * @throws IOException if closing the file fails
+     */
+    public void close() throws IOException {
+        if (this.file != null) {
+            this.file.close();
+        }
+    }
 
     /**
      * Allocates a new node at the next sequential byte offset and increments the node count.
