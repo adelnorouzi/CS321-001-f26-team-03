@@ -42,6 +42,10 @@ java -cp "build/libs/CS321_Cybersecurity-1.0.jar:$SQLITE_JAR" cs321.search.SSHSe
 # Sprint 3 
 
 8. closes #23 commit 2e1a611 `(Arshia Jizan)`
+9. closes #22 commit b8988c0 `(Adel Norouzi)`
+
+
+
 # Sprint 4 (December 5th, Sunday 2023 - December 12th, Sunday 2023)
 8. 
 
