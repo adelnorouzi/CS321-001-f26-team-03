@@ -157,7 +157,7 @@ public class SSHCreateBTree {
         String hhmm = (time.length() >= 5) ? time.substring(0, 5) : time;
         String event = parts[2];
         boolean isReverseOrAddress = "reverse".equalsIgnoreCase(event) || "Address".equalsIgnoreCase(event);
-        String ip = parts[parts.length - 1];
+        String ip = "Address".equalsIgnoreCase(event) ? parts[3] : parts[parts.length - 1];
         String userOrHost = (parts.length >= 5) ? parts[3] : null;
 
         switch (treeType) {
