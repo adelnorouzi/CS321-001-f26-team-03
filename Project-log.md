@@ -44,6 +44,7 @@ java -cp "build/libs/CS321_Cybersecurity-1.0.jar:$SQLITE_JAR" cs321.search.SSHSe
 8. closes #23 commit 2e1a611 `(Arshia Jizan)`
 9. closes #22 commit b8988c0 `(Adel Norouzi)`
 10. closes #24 commit 602571e `(Arshia Jizan)`
+11. closes #25 commit 71eed60 `(Adel Norouzi)`
 
 
 
