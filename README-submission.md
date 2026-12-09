@@ -16,6 +16,8 @@ How many of the database query files results matched (using the check-db-search.
 
 
 # AWS Notes
+<img width="984" height="701" alt="AWS-project" src="https://github.com/user-attachments/assets/d3b06c1c-f313-43f4-b794-8e0734233448" />
+
 Brief reflection on your experience with running your code on AWS.
 
 # Reflection
