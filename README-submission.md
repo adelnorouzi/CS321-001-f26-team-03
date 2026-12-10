@@ -110,8 +110,10 @@ Running our code on an AWS EC2  instance demonstrated how disk-backed data struc
 
 
 ## Reflection (Team member name: Halil Marmara)
-* **What I learned:** *[Fill in 2–3 sentences on what Halil learned during the project.]*
-* **What I found challenging:** *[Fill in 1–2 sentences on what Halil found challenging.]*
-* **How I overcame those challenges:** *[Fill in 1–2 sentences on how Halil overcame those challenges.]*
+* **What I learned:** *I learned how to build robust command-line argument parsers (SSHSearchBtreeArguments and SSHCreateBTreeArguments) that validate file paths, degree bounds, and cache flags before executing core logic. I also gained a solid understanding of 0-based B-Tree insertion, handling duplicate keys by incrementing frequencies, and querying persisted binary B-Tree files in read-only mode via SSHSearchBtree.*
+* **What I found challenging:** *Ensuring that SSHSearchBtree formatted its query outputs identically to the expected specifications of the check-btree-search.sh integration script—while also gracefully handling edge cases like missing keys, empty query files, and proper RandomAccessFile cleanup—was particularly tricky. Additionally, catching every invalid CLI flag combination (such as enabling --cache without providing a valid --cache-size) required careful edge-case planning*
+* **How I overcame those challenges:** *Discussing the issues with my teammates and brainstorming different approaches together helped me clarify the exact edge cases and figure out the cleanest way to structure the solutions. After aligning on the approach with my group, I wrote targeted unit tests (BTreeTest) to verify the 0-based splitting logic and iteratively ran check-btree-search.sh against empty files and invalid CLI inputs until every acceptance criterion passed*
 
 # Additional Notes
+(Team Member: Halil)
+Since this project format and workflow were a bit unfamiliar to me at first, having teammates who clearly organized the task distribution and made it easy to see exactly what I needed to work on was a huge help. Whenever I got stuck on a bug or an implementation detail, they were always willing to jump in and support me. Working with such an organized and collaborative group made the whole experience much smoother, and I really appreciate all of their help and hard work throughout the project
