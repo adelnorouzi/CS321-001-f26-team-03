@@ -1,4 +1,6 @@
 ### Team Name
+Team 03
+
 ## Team Members
 
 | Last Name | First Name | GitHub User Name |
@@ -8,33 +10,62 @@
 | Marmara   | Halil      | halilmarmara     |
 
 # Test Results
-How many of the dumpfiles matched (using the check-dump-files.sh script)?
 
-How many of the btree query files results matched (using the check-btree-search.sh script)?
+**How many of the dumpfiles matched (using the check-dump-files.sh script)?**
+* All **9 / 9** dump files matched (`accepted-ip`, `accepted-time`, `invalid-ip`, `invalid-time`, `failed-ip`, `failed-time`, `reverseaddress-ip`, `reverseaddress-time`, and `user-ip`).
 
-How many of the database query files results matched (using the check-db-search.sh script)?
+**How many of the btree query files results matched (using the check-btree-search.sh script)?**
 
+* All 18 / 18 B-Tree query results matched (9 / 9 full key query files and 9 / 9 top-25 frequency query files).
+
+**How many of the database query files results matched (using the check-db-search.sh script)?**
+* All 9 / 9 SQLite database query results matched.
+
+### Execution Timing Comparison (AWS EC2 `t2.micro`)
+
+| Data Source | B-Tree Search (`real`) | SQLite DB Search (`real`) |
+|---|---|---|
+| `accepted-ip` | 0.067s | 0.396s |
+| `accepted-time` | 0.082s | 0.399s |
+| `invalid-ip` | 0.125s | 0.391s |
+| `invalid-time` | 0.142s | 0.400s |
+| `failed-ip` | 0.151s | 0.396s |
+| `failed-time` | 0.160s | 0.384s |
+| `reverseaddress-ip` | 0.096s | 0.390s |
+| `reverseaddress-time` | 0.163s | 0.379s |
+| `user-ip` | 0.241s | 0.388s |
 
 # AWS Notes
 <img width="984" height="701" alt="AWS-project" src="https://github.com/user-attachments/assets/d3b06c1c-f313-43f4-b794-8e0734233448" />
 
-Brief reflection on your experience with running your code on AWS.
+Running our code on an AWS EC2  instance demonstrated how disk-backed data structures perform in a real cloud Linux environment compared to local development machines. After launching the instance, connecting via SSH, installing Java/Maven, and cloning our repository, which was much easier this time around given the experience we had then we built the JAR files and executed the full B-Tree creation, dump verification, and search benchmark scripts.
 
 # Reflection
 
-The first subsection below should include how the team used AI tools to help with the
-project,including which tools were used, how they were used, and any benefits or challenges
-encountered.
-
-Provide a reflection by each of the team member (in a separate subsection for each team member) on
-their experience with the project, including what they learned, what they found challenging, and how
-they overcame those challenges.
-
 ## AI Usage
-## Reflection (Team member name: )
-## Reflection (Team member name: )
-## Reflection (Team member name: )
+* **Tools Used:** Gemini / github copiliot (LLM coding and debugging assistants).
+* **How They Were Used:** We used AI tools to clarify edge cases in B-Tree node splitting, debug RandomAccessFile byte-offset calculations during disk serialization, troubleshoot shell script directory paths on AWS EC2, and format our documentation. Also used for double checking methods to make sure everything that was needed was implemented.
+
+* **Benefits:** Sped up diagnosing subtle off-by-one errors in binary file offsets and helped verify our understanding of B-Tree degree capacity.
+
+* **Challenges:** AI suggestions occasionally assumed in-memory tree references rather than disk-based so we had to carefully verify every suggested snippet against our project's BTreeNode disk read/write specifications and unit tests.
+
+## Reflection (Team member name: Adel Norouzi)
+
+* **What I learned:** Working on this project taught me how to implement a disk-based B-Tree from scratch and see firsthand why databases use B-Trees for fast indexing. Running our benchmarks on AWS EC2 was also great hands-on experience with Linux servers, SSH, and measuring real-world execution times against SQLite.
+
+* **What I found challenging:** Keeping track of byte offsets when reading and writing nodes to disk—especially during full-node splits was definitely the hardest part to get right. I also ran into a snag on AWS when the B-Tree search script failed because the output/btrees directory hadn't been created yet.
+
+* **How I overcame those challenges:** Using JUnit tests with small tree degrees and comparing our dump files helped me track down and fix the serialization bugs. For AWS, reading through the shell scripts to see where the tree files were expected made it easy to create the right directory, re-run the suite, and pass every test.
+
+## Reflection (Team member name: Arshia Jizan)
+* **What I learned:** *[Fill in 2–3 sentences on what Arshia learned during the project.]*
+* **What I found challenging:** *[Fill in 1–2 sentences on what Arshia found challenging.]*
+* **How I overcame those challenges:** *[Fill in 1–2 sentences on how Arshia overcame those challenges.]*
+
+## Reflection (Team member name: Halil Marmara)
+* **What I learned:** *[Fill in 2–3 sentences on what Halil learned during the project.]*
+* **What I found challenging:** *[Fill in 1–2 sentences on what Halil found challenging.]*
+* **How I overcame those challenges:** *[Fill in 1–2 sentences on how Halil overcame those challenges.]*
 
 # Additional Notes
-TBD
-
