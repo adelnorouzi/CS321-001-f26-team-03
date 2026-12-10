@@ -58,10 +58,15 @@ Running our code on an AWS EC2  instance demonstrated how disk-backed data struc
 
 * **How I overcame those challenges:** Using JUnit tests with small tree degrees and comparing our dump files helped me track down and fix the serialization bugs. For AWS, reading through the shell scripts to see where the tree files were expected made it easy to create the right directory, re-run the suite, and pass every test.
 
+
 ## Reflection (Team member name: Arshia Jizan)
-* **What I learned:** *[Fill in 2–3 sentences on what Arshia learned during the project.]*
-* **What I found challenging:** *[Fill in 1–2 sentences on what Arshia found challenging.]*
-* **How I overcame those challenges:** *[Fill in 1–2 sentences on how Arshia overcame those challenges.]*
+* **What I learned:** I learned how to connect Java applications to an embedded SQLite database using JDBC to query, sort, and limit large sets of key-frequency data efficiently. I also gained a deeper understanding of how disk-based B-Trees calculate optimal node degrees around 4096-byte disk blocks and how separate CLI tools fit together into a larger data pipeline.
+
+* **What I found challenging:** Testing `SSHSearchDatabase` early in the project before the B-Tree log ingestion pipeline was finished made it tricky to verify query sorting, tie-breaking, and table-name formatting against real data.
+
+* **How I overcame those challenges:** I built a standalone `CreateTestDatabase` helper populated with sample SSH key-frequency rows and intentional frequency ties, allowing me to verify the SQL ordering (`ORDER BY frequency DESC, key ASC`) and compare the formatted output directly against the provided reference files.
+
+
 
 ## Reflection (Team member name: Halil Marmara)
 * **What I learned:** *[Fill in 2–3 sentences on what Halil learned during the project.]*
