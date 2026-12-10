@@ -9,7 +9,48 @@ Team 03
 | Jizan     | Arshia     | ArshiaJizan      |
 | Marmara   | Halil      | halilmarmara     |
 
+
+## How to Build and Run
+
+From the project root directory, run the following commands in order.
+
+### Build the project and run unit tests
+
+```bash
+./gradlew clean test createJarSSHCreateBTree createJarSSHSearchBTree createJarSSHSearchDatabase
+```
+
+### Create output directories
+
+```bash
+mkdir -p output/btrees output/dump-files output/btree-search output/db-search
+```
+
+### Create B-trees and check dump files
+
+```bash
+bash create-btrees.sh
+bash check-dump-files.sh
+```
+
+### Run B-tree and database searches
+
+```bash
+bash search-btrees.sh
+bash check-btree-search.sh
+bash search-db.sh
+bash check-db-search.sh
+```
+
+### Clean generated files
+
+```bash
+rm -rf output/ diff.log && git checkout -- results/
+```
+
+
 # Test Results
+
 
 **How many of the dumpfiles matched (using the check-dump-files.sh script)?**
 * All **9 / 9** dump files matched (`accepted-ip`, `accepted-time`, `invalid-ip`, `invalid-time`, `failed-ip`, `failed-time`, `reverseaddress-ip`, `reverseaddress-time`, and `user-ip`).
